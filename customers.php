@@ -146,11 +146,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 /* —— data —————————————————————————————————————————————————————— */
+$searchQ = trim($_GET['q'] ?? '');
+$searchWhere = '';
+if ($searchQ !== '') {
+    $qName = $conn->real_escape_string($searchQ);
+    $qDigits = $conn->real_escape_string(preg_replace('/\D/', '', $searchQ));
+    $searchWhere = "WHERE c.first_name LIKE '%$qName%'
+        OR c.middle_name LIKE '%$qName%'
+        OR c.last_name LIKE '%$qName%'";
+    if ($qDigits !== '') {
+        $searchWhere .= " OR REPLACE(c.id_number, '-', '') LIKE '%$qDigits%'
+            OR REPLACE(c.phone_number, ' ', '') LIKE '%$qDigits%'
+            OR REPLACE(c.alt_phone_number, ' ', '') LIKE '%$qDigits%'";
+    }
+}
 $customers = $conn->query(
     "SELECT c.*,
         (SELECT COUNT(*) FROM loans l WHERE l.customer_id = c.customer_id) AS loan_count,
         (SELECT COUNT(*) FROM loan_applications a WHERE a.customer_id = c.customer_id) AS app_count
-     FROM customers c ORDER BY c.customer_id DESC"
+     FROM customers c $searchWhere ORDER BY c.customer_id DESC"
 )->fetch_all(MYSQLI_ASSOC);
 
 include 'includes/header.php';
@@ -173,63 +187,41 @@ include 'includes/header.php';
 
 <div class="card table-card">
     <div class="card-body">
-        <table class="table table-hover" data-datatable>
-            <thead>
-            <tr>
-                <th>Customer</th>
-                <th>Contact</th>
-                <th>Business</th>
-                <th>ID Number</th>
-                <th>Loans</th>
-                <th>Registered</th>
-                <th class="text-end">Actions</th>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($customers as $c): ?>
-                <tr>
-                    <td>
-                        <div class="cell-main"><?php echo Helpers::e($c['first_name'] . ' ' . ($c['middle_name'] ?? '') . ' ' . $c['last_name']); ?></div>
-                        <div class="cell-sub"><?php echo Helpers::e($c['customer_code']); ?></div>
-                    </td>
-                    <td>
-                        <div class="cell-main"><?php echo Helpers::e($c['phone_number']); ?></div>
-                        <div class="cell-sub"><?php echo Helpers::e($c['email'] ?: '—'); ?></div>
-                    </td>
-                    <td>
-                        <div class="cell-main"><?php echo Helpers::e($c['business_name'] ?: '—'); ?></div>
-                        <div class="cell-sub"><?php echo Helpers::e($c['business_type'] ?: ''); ?></div>
-                    </td>
-                    <td>
-                        <div class="cell-main"><?php echo Helpers::e($c['id_number']); ?></div>
-                        <div class="cell-sub"><?php echo Helpers::e(str_replace('_', ' ', $c['id_type'])); ?></div>
-                    </td>
-                    <td>
-                        <span class="badge badge-<?php echo $c['loan_count'] > 0 ? 'teal' : 'gray'; ?>">
-                            <?php echo (int)$c['loan_count']; ?> loan<?php echo $c['loan_count'] != 1 ? 's' : ''; ?>
-                        </span>
-                    </td>
-                    <td class="cell-sub"><?php echo Helpers::dateFmt($c['created_at']); ?></td>
-                    <td class="text-end">
-                        <div class="btn-group btn-group-sm" role="group">
-                            <a href="customer-details.php?id=<?php echo (int)$c['customer_id']; ?>" class="btn btn-light border" title="View"><i class="fa-solid fa-eye"></i></a>
-                            <button type="button" class="btn btn-light border" title="Edit"
-                                    onclick='openEdit(<?php echo json_encode($c, JSON_HEX_APOS | JSON_HEX_QUOT); ?>)'>
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-                            <button type="button" class="btn btn-light border text-danger" title="Delete"
-                                    onclick="confirmDelete(<?php echo (int)$c['customer_id']; ?>, '<?php echo Helpers::e(addslashes($c['first_name'] . ' ' . $c['last_name'])); ?>')">
-                                <i class="fa-solid fa-trash"></i>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            <?php if (!$customers): ?>
-                <tr><td colspan="7" class="table-empty"><i class="fa-regular fa-folder-open mb-2 d-block" style="font-size:1.8rem;"></i>No customers registered yet</td></tr>
-            <?php endif; ?>
-            </tbody>
-        </table>
+        <div class="search-bar mb-3">
+    <form method="get" action="customers.php" id="searchForm" autocomplete="off">
+        <div class="search-input-wrap">
+            <i class="fa-solid fa-magnifying-glass search-input-icon"></i>
+            <input type="text" id="searchQ" name="q"
+                   value="<?php echo Helpers::e($searchQ); ?>"
+                   placeholder="Search by name, middle name or NIDA…"
+                   maxlength="23">
+            <button type="button" class="search-clear" id="searchClear" <?php echo $searchQ === '' ? 'hidden' : ''; ?> title="Clear search">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <button class="btn btn-primary" type="submit" id="searchBtn">
+            <i class="fa-solid fa-magnifying-glass me-1"></i>Search
+        </button>
+        <span class="search-count" id="searchCount"><?php echo count($customers); ?> result<?php echo count($customers) === 1 ? '' : 's'; ?></span>
+    </form>
+</div>
+
+<table class="table table-hover" id="customersTable">
+    <thead>
+    <tr>
+        <th>Customer</th>
+        <th>Contact</th>
+        <th>Business</th>
+        <th>ID Number</th>
+        <th>Loans</th>
+        <th>Registered</th>
+        <th class="text-end">Actions</th>
+    </tr>
+    </thead>
+    <tbody id="customersTbody">
+    <?php include 'includes/customer-rows.php'; ?>
+    </tbody>
+</table>
     </div>
 </div>
 
@@ -394,6 +386,87 @@ include 'includes/header.php';
 </form>
 
 <script>
+/* NIDA auto-format: YYYYMMDD-XXXXX-XXXXX-XX (20 digits, Tanzania) */
+(function () {
+    var q = document.getElementById('searchQ');
+    var clearBtn = document.getElementById('searchClear');
+    var countEl = document.getElementById('searchCount');
+    var tbody = document.getElementById('customersTbody');
+    var form = document.getElementById('searchForm');
+    var searchBtn = document.getElementById('searchBtn');
+    var debounceTimer = null;
+    var activeRequest = null;
+
+    function digitsOnly(v) {
+        return v.replace(/\D/g, '').slice(0, 20);
+    }
+
+    function formatNida(d) {
+        var out = d.slice(0, 8);
+        if (d.length > 8) out += '-' + d.slice(8, 13);
+        if (d.length > 13) out += '-' + d.slice(13, 18);
+        if (d.length > 18) out += '-' + d.slice(18, 20);
+        return out;
+    }
+
+    function liveSearch() {
+        if (activeRequest) activeRequest.abort();
+        var controller = new AbortController();
+        activeRequest = controller;
+        searchBtn.disabled = true;
+        searchBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Searching';
+
+        fetch('ajax/search-customers.php?q=' + encodeURIComponent(q.value.trim()), {signal: controller.signal})
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data.ok) {
+                    tbody.innerHTML = data.html;
+                    countEl.textContent = data.count + ' result' + (data.count === 1 ? '' : 's');
+                    clearBtn.hidden = data.count === 0 && q.value.trim() === '';
+                }
+            })
+            .catch(function (e) {
+                if (e.name !== 'AbortError') {
+                    tbody.innerHTML = '<tr><td colspan="7" class="table-empty">Search failed. Please try again.</td></tr>';
+                }
+            })
+            .finally(function () {
+                if (activeRequest === controller) activeRequest = null;
+                searchBtn.disabled = false;
+                searchBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass me-1"></i>Search';
+            });
+    }
+
+    q.addEventListener('input', function () {
+        var raw = q.value;
+        if (/^[\d-]*$/.test(raw)) {
+            var d = digitsOnly(raw);
+            /* NIDA is 20 digits; phones are <=12. Only NIDA-format when clearly past phone length. */
+            if (d.length >= 13) {
+                var formatted = formatNida(d);
+                if (formatted !== raw) q.value = formatted;
+            }
+        }
+        clearBtn.hidden = q.value.trim() === '';
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(liveSearch, 250);
+    });
+
+    clearBtn.addEventListener('click', function () {
+        q.value = '';
+        clearBtn.hidden = true;
+        clearTimeout(debounceTimer);
+        liveSearch();
+        q.focus();
+    });
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearTimeout(debounceTimer);
+        liveSearch();
+    });
+})();
+
 function openCreate() {
     document.getElementById('customerForm').reset();
     document.getElementById('customerAction').value = 'create';

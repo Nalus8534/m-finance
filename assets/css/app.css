@@ -550,3 +550,135 @@ a:hover { color: var(--accent-700); }
     font-size: .68rem;
 }
 .aw-step:not(.active) .aw-num { background: var(--accent-50); color: var(--accent-700); }
+
+/* --- Live customer search bar ----------------------------------------- */
+.search-bar { border-bottom: 1px solid var(--border); padding: 2px 16px 14px; }
+.search-bar #searchForm {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.search-input-wrap {
+    position: relative;
+    flex: 1 1 320px;
+    min-width: 240px;
+}
+.search-input-wrap .search-input-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-faint);
+    font-size: .85rem;
+    pointer-events: none;
+    z-index: 2;
+}
+.search-input-wrap input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: .52rem .75rem .52rem 2.1rem;
+    font-size: .85rem;
+    color: var(--text);
+    background: var(--surface);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.search-input-wrap input:focus {
+    outline: none;
+    border-color: var(--accent-600);
+    box-shadow: 0 0 0 3px var(--accent-50);
+}
+.search-input-wrap input::placeholder { color: var(--text-faint); }
+.search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: var(--text-faint);
+    font-size: .85rem;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    z-index: 2;
+}
+.search-clear:hover { color: var(--red); }
+.search-count {
+    background: var(--accent-50);
+    color: var(--accent-700);
+    border: 1px solid var(--accent-100);
+    border-radius: var(--radius-sm);
+    padding: .35rem .7rem;
+    font-size: .76rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.search-hint {
+    display: block;
+    margin-top: 8px;
+    color: var(--text-faint);
+    font-size: .72rem;
+}
+.search-hint code {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 5px;
+    color: var(--text-muted);
+}
+
+/* --- Customer AJAX picker --------------------------------------------- */
+.customer-picker { position: relative; }
+.cp-field { position: relative; }
+.cp-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--text-faint); font-size: .85rem; pointer-events: none; z-index: 2;
+}
+.cp-field input { padding-left: 2.1rem; padding-right: 2rem; }
+.cp-clear {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    border: 0; background: transparent; color: var(--text-faint); font-size: .85rem;
+    padding: 2px 6px; cursor: pointer; z-index: 2;
+}
+.cp-clear:hover { color: var(--red); }
+.cp-chip {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 6px; padding: 6px 10px;
+    background: var(--accent-50); border: 1px solid var(--accent-100);
+    border-radius: var(--radius-sm); font-size: .8rem; color: var(--accent-700);
+}
+.cp-chip-text { font-weight: 600; }
+.cp-chip-x {
+    border: 0; background: transparent; color: var(--accent-700);
+    font-size: .85rem; padding: 0 2px; cursor: pointer; flex-shrink: 0;
+}
+.cp-chip-x:hover { color: var(--red); }
+.cp-results {
+    position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 1050;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); box-shadow: var(--shadow-card);
+    max-height: 260px; overflow-y: auto;
+}
+.cp-item {
+    padding: 8px 12px; cursor: pointer; font-size: .8rem;
+    border-bottom: 1px solid var(--border);
+}
+.cp-item:hover, .cp-item.active { background: var(--accent-50); }
+.cp-item:last-child { border-bottom: 0; }
+.cp-empty { padding: 14px; text-align: center; font-size: .8rem; color: var(--text-faint); }
+
+/* --- Product ranges panel --------------------------------------------- */
+.product-ranges {
+    margin-top: 8px; padding: 10px 12px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent-600);
+    border-radius: var(--radius-sm);
+}
+.pr-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    font-size: .78rem; padding: 3px 0;
+}
+.pr-row span { color: var(--text-muted); }
+.pr-row strong { color: var(--text); }
