@@ -682,3 +682,26 @@ a:hover { color: var(--accent-700); }
 }
 .pr-row span { color: var(--text-muted); }
 .pr-row strong { color: var(--text); }
+
+/* --- Calculator product autofill -------------------------------------- */
+.calc-product-info {
+    margin-top: 8px; padding: 10px 12px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent-600);
+    border-radius: var(--radius-sm);
+    font-size: .78rem;
+}
+.cpi-range { font-weight: 600; color: var(--text); }
+.cpi-hint { color: var(--text-faint); font-size: .72rem; margin-top: 2px; }
+
+/* --- Calculator fee summary ------------------------------------------ */
+.fee-row { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; }
+.fee-label { font-size: .7rem; color: var(--text-faint); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+.fee-value { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+.fee-sub { font-size: .72rem; color: var(--text-faint); }
+.fee-row-accent {
+    background: var(--accent-50);
+    border: 1px solid var(--accent-100);
+    border-radius: var(--radius-sm);
+}
+.fee-row-accent .fee-value { color: var(--accent-700); }
