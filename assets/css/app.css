@@ -668,6 +668,14 @@ a:hover { color: var(--accent-700); }
 .cp-item:hover, .cp-item.active { background: var(--accent-50); }
 .cp-item:last-child { border-bottom: 0; }
 .cp-empty { padding: 14px; text-align: center; font-size: .8rem; color: var(--text-faint); }
+.cp-item-warn { display: inline-block; margin-top: 3px; font-size: .68rem; color: var(--amber); font-weight: 600; }
+.cp-warning {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 6px; padding: 7px 10px;
+    background: var(--amber-50); border: 1px solid var(--amber);
+    border-radius: var(--radius-sm); font-size: .78rem; color: var(--amber);
+    font-weight: 600;
+}
 
 /* --- Product ranges panel --------------------------------------------- */
 .product-ranges {

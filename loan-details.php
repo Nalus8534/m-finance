@@ -16,6 +16,7 @@ $customer = $conn->query("SELECT * FROM customers WHERE customer_id = " . (int)$
 $product  = $conn->query("SELECT * FROM loan_products WHERE product_id = " . (int)$loan['product_id'])->fetch_assoc();
 $schedule = LoanService::getSchedule($id);
 $collections = CollectionService::getByLoan($id);
+$topups = $conn->query("SELECT * FROM loan_topups WHERE loan_id = $id ORDER BY topup_id DESC")->fetch_all(MYSQLI_ASSOC);
 $outstanding = LoanService::outstanding($id);
 $paidTotal = (float)$loan['total_amount_payable'] - $outstanding;
 $paidPct = (float)$loan['total_amount_payable'] > 0 ? $paidTotal / (float)$loan['total_amount_payable'] * 100 : 0;
@@ -41,6 +42,7 @@ include 'includes/header.php';
     <div class="d-flex gap-2">
         <?php if ($loan['status'] === 'active'): ?>
             <a href="collections.php?loan_id=<?php echo $id; ?>" class="btn btn-primary"><i class="fa-solid fa-money-bill-transfer me-1"></i>Record Payment</a>
+            <a href="top-up-loan.php?loan_id=<?php echo $id; ?>" class="btn btn-outline-primary"><i class="fa-solid fa-arrow-trend-up me-1"></i>Top Up</a>
         <?php endif; ?>
         <a href="repayment-schedule.php?loan_id=<?php echo $id; ?>" class="btn btn-outline-primary"><i class="fa-solid fa-table-list me-1"></i>Schedule</a>
         <a href="receipt-lookup.php?code=<?php echo Helpers::e(urlencode($loan['loan_code'])); ?>" class="btn btn-light border"><i class="fa-solid fa-receipt me-1"></i>Receipts</a>
@@ -192,5 +194,46 @@ include 'includes/header.php';
         </div>
     </div>
 </div>
+
+<?php if ($topups): ?>
+<!-- Top-up history -->
+<div class="card table-card mt-3">
+    <div class="card-header"><h6 class="card-title"><i class="fa-solid fa-arrow-trend-up me-2" style="color:var(--accent-600);"></i>Top-Up History</h6></div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover" data-datatable>
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th class="text-end">Top-Up</th>
+                    <th class="text-end">Prev. Balance</th>
+                    <th class="text-end">New Principal</th>
+                    <th class="text-end">Proc. Fee</th>
+                    <th class="text-end">Insurance</th>
+                    <th class="text-end">Net Payout</th>
+                    <th>Term / End</th>
+                    <th>By</th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($topups as $t): ?>
+                    <tr>
+                        <td class="cell-sub"><?php echo Helpers::dateFmt($t['created_at']); ?></td>
+                        <td class="text-end fw-semibold"><?php echo Helpers::money($t['topup_amount']); ?></td>
+                        <td class="text-end"><?php echo Helpers::money($t['previous_balance']); ?></td>
+                        <td class="text-end"><?php echo Helpers::money($t['new_principal']); ?></td>
+                        <td class="text-end"><?php echo Helpers::money($t['processing_fee']); ?></td>
+                        <td class="text-end"><?php echo Helpers::money($t['insurance_fee']); ?></td>
+                        <td class="text-end" style="color:var(--accent-700);"><?php echo Helpers::money($t['net_disbursed']); ?></td>
+                        <td class="cell-sub"><?php echo (int)$t['new_term_months']; ?> mo / <?php echo Helpers::dateFmt($t['new_end_date']); ?></td>
+                        <td class="cell-sub">User#<?php echo (int)$t['created_by']; ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
 
 <?php include 'includes/footer.php'; ?>

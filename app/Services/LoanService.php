@@ -126,6 +126,91 @@ class LoanService
     }
 
     /**
+     * Top-up an existing active loan: add principal, rebuild the remaining
+     * schedule from the new outstanding balance, extend the term.
+     *
+     * Paid installments are preserved; only unpaid rows are replaced.
+     *
+     * @return array{new_principal:float, new_term:int, new_end_date:string, added_term:int}
+     */
+    public static function topUp(int $loanId, float $topup, float $rate, string $method, int $addedTerm, string $startDate): array
+    {
+        global $conn;
+        $loan = self::getLoan($loanId);
+        if (!$loan) {
+            throw new RuntimeException('Loan not found.');
+        }
+        if ($loan['status'] !== 'active') {
+            throw new RuntimeException('Only active loans can be topped up.');
+        }
+        if ($topup <= 0) {
+            throw new RuntimeException('Top-up amount must be greater than zero.');
+        }
+
+        $schedule = self::getSchedule($loanId);
+        $paidRows = array_values(array_filter($schedule, fn($r) => $r['status'] === 'paid'));
+        $unpaidRows = array_values(array_filter($schedule, fn($r) => $r['status'] !== 'paid'));
+        $remainingMonths = count($unpaidRows);
+        $newTerm = $remainingMonths + $addedTerm;
+
+        // Remaining principal still owed across unpaid rows.
+        $remainingPrincipal = array_sum(array_map(fn($r) => (float)$r['principal_due'] - (float)$r['principal_paid'], $unpaidRows));
+        $newPrincipal = round($remainingPrincipal + $topup, 2);
+
+        // Build fresh schedule for the new outstanding balance + new term.
+        $newRows = LoanCalculator::schedule($newPrincipal, $rate, $newTerm, $method, 'monthly', $startDate);
+        if (!$newRows) {
+            throw new RuntimeException('Could not generate the new schedule.');
+        }
+
+        $lastPaidNo = count($paidRows);
+
+        // remove unpaid rows only (paid history stays)
+        $del = $conn->prepare("DELETE FROM repayment_schedule WHERE loan_id = ? AND status <> 'paid'");
+        $del->bind_param('i', $loanId);
+        $del->execute();
+
+        // insert new rows continuing the installment numbering
+        $ins = $conn->prepare(
+            "INSERT INTO repayment_schedule (loan_id, installment_number, due_date, principal_due,
+                interest_due, penalty_due, total_due, principal_paid, interest_paid, penalty_paid,
+                total_paid, status, days_overdue)
+             VALUES (?, ?, ?, ?, ?, 0, ?, 0, 0, 0, 0, 'pending', 0)"
+        );
+        if (!$ins) throw new RuntimeException('Failed to prepare schedule insert.');
+        foreach ($newRows as $r) {
+            $num = $lastPaidNo + (int)$r['installment_number'];
+            $ins->bind_param('iisddd', $loanId, $num, $r['due_date'],
+                $r['principal_due'], $r['interest_due'], $r['total_due']);
+            $ins->execute();
+        }
+
+        $totalInterest = array_sum(array_column($newRows, 'interest_due'));
+        $totalPayable  = round($newPrincipal + $totalInterest, 2);
+        $endDate       = end($newRows)['due_date'];
+        $newPrincipalTotal = round((float)$loan['principal_amount'] + $topup, 2);
+        $newTermTotal      = (int)$loan['term_months'] + $addedTerm;
+
+        $upd = $conn->prepare(
+            "UPDATE loans SET principal_amount = ?, total_interest = ?, total_amount_payable = ?,
+                interest_rate = ?, interest_method = ?, term_months = ?, end_date = ?,
+                disbursed_amount = disbursed_amount
+             WHERE loan_id = ?"
+        );
+        $upd->bind_param('dddsdisi', $newPrincipalTotal, $totalInterest, $totalPayable,
+            $rate, $method, $newTermTotal, $endDate, $loanId);
+        $upd->execute();
+
+        return [
+            'new_principal'  => $newPrincipalTotal,
+            'new_term'       => $newTermTotal,
+            'new_end_date'   => $endDate,
+            'added_term'     => $addedTerm,
+            'remaining_principal' => $newPrincipal,
+        ];
+    }
+
+    /**
      * Amount still owed (principal + interest + penalty) from schedule rows.
      */
     public static function outstanding(int $loanId): float

@@ -300,6 +300,24 @@ CREATE TABLE `attachments` (
   KEY `idx_attach_application` (`application_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+CREATE TABLE `loan_topups` (
+  `topup_id` int(11) NOT NULL AUTO_INCREMENT,
+  `loan_id` int(11) NOT NULL,
+  `topup_amount` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `previous_balance` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `new_principal` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `new_term_months` int(11) NOT NULL DEFAULT 0,
+  `new_end_date` date DEFAULT NULL,
+  `interest_rate` decimal(5,2) NOT NULL DEFAULT 0.00,
+  `processing_fee` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `insurance_fee` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `net_disbursed` decimal(15,2) NOT NULL DEFAULT 0.00,
+  `created_by` int(11) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`topup_id`),
+  KEY `idx_topup_loan` (`loan_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE `loans` (
   `loan_id` int(11) NOT NULL AUTO_INCREMENT,
   `loan_code` varchar(30) NOT NULL,

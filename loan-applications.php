@@ -206,6 +206,7 @@ include 'includes/header.php';
                                     <span class="cp-chip-text" id="cp_chip_text"></span>
                                     <button type="button" class="cp-chip-x" id="cp_chip_x" title="Remove"><i class="fa-solid fa-xmark"></i></button>
                                 </div>
+                                <div class="cp-warning d-none" id="cp_warning"></div>
                                 <div class="cp-results d-none" id="cp_results"></div>
                             </div>
                         </div>
@@ -347,6 +348,7 @@ include 'includes/header.php';
     var chip = document.getElementById('cp_chip');
     var chipText = document.getElementById('cp_chip_text');
     var chipX = document.getElementById('cp_chip_x');
+    var warning = document.getElementById('cp_warning');
     var results = document.getElementById('cp_results');
     var debounceTimer = null;
     var activeRequest = null;
@@ -372,6 +374,13 @@ include 'includes/header.php';
         hiddenId.value = c.customer_id;
         chipText.textContent = c.name + ' (' + c.customer_code + ') — ' + (c.phone_number || '—');
         chip.classList.remove('d-none');
+        warning.innerHTML = '';
+        warning.classList.add('d-none');
+        if (parseInt(c.active_loans, 10) > 0) {
+            warning.innerHTML = '<i class="fa-solid fa-circle-exclamation me-1"></i>Client has ' + c.active_loans +
+                ' active loan' + (c.active_loans === 1 ? '' : 's') + ' — review before creating this application.';
+            warning.classList.remove('d-none');
+        }
         input.value = '';
         clearBtn.hidden = true;
         results.classList.add('d-none');
@@ -383,6 +392,8 @@ include 'includes/header.php';
         hiddenId.value = '';
         chip.classList.add('d-none');
         chipText.textContent = '';
+        warning.innerHTML = '';
+        warning.classList.add('d-none');
         input.value = '';
     }
 
@@ -394,9 +405,13 @@ include 'includes/header.php';
             items.forEach(function (it) {
                 var row = document.createElement('div');
                 row.className = 'cp-item';
+                var warn = parseInt(it.active_loans, 10) > 0
+                    ? '<span class="cp-item-warn"><i class="fa-solid fa-circle-exclamation"></i> ' + it.active_loans + ' active</span>'
+                    : '';
                 row.innerHTML =
                     '<div><strong>' + esc(it.name) + '</strong>' +
-                    '<small class="d-block">' + esc(it.customer_code) + ' &middot; ' + esc(it.phone_number || '—') + '</small></div>';
+                    '<small class="d-block">' + esc(it.customer_code) + ' &middot; ' + esc(it.phone_number || '—') + '</small></div>' +
+                    warn;
                 row.addEventListener('click', function () { selectCustomer(it); });
                 results.appendChild(row);
             });

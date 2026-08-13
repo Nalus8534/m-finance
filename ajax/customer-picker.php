@@ -31,7 +31,8 @@ if ($qDigits !== '') {
 $where .= ')';
 
 $res = $conn->query(
-    "SELECT customer_id, first_name, middle_name, last_name, customer_code, phone_number
+    "SELECT c.customer_id, c.first_name, c.middle_name, c.last_name, c.customer_code, c.phone_number,
+        (SELECT COUNT(*) FROM loans l WHERE l.customer_id = c.customer_id AND l.status = 'active') AS active_loans
      FROM customers c
      WHERE $where
      ORDER BY c.first_name, c.last_name
@@ -50,6 +51,7 @@ foreach ($res as $c) {
         'name'          => trim(($c['first_name']) . ' ' . ($c['middle_name'] ?? '') . ' ' . ($c['last_name'])),
         'customer_code' => $c['customer_code'],
         'phone_number'  => $c['phone_number'],
+        'active_loans'  => (int)($c['active_loans'] ?? 0),
     ];
 }
 
