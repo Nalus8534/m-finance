@@ -160,7 +160,6 @@ include 'includes/header.php';
                     </td>
                 </tr>
             <?php endforeach; ?>
-            <?php if (!$rows): ?><tr><td colspan="9" class="table-empty">No income entries for this selection</td></tr><?php endif; ?>
             </tbody>
         </table>
     </div>

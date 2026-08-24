@@ -181,7 +181,6 @@ include 'includes/header.php';
                     </div></div>
                 </div>
             <?php endforeach; ?>
-            <?php if (!$rows): ?><tr><td colspan="9" class="table-empty">No expense entries for this selection</td></tr><?php endif; ?>
             </tbody>
         </table>
     </div>

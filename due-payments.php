@@ -66,7 +66,6 @@ include 'includes/header.php';
                     </td>
                 </tr>
             <?php endforeach; ?>
-            <?php if (!$rows): ?><tr><td colspan="7" class="table-empty">Nothing due today — nice!</td></tr><?php endif; ?>
             </tbody>
         </table>
     </div>
@@ -95,7 +94,6 @@ include 'includes/header.php';
                     </td>
                 </tr>
             <?php endforeach; ?>
-            <?php if (!$upcoming): ?><tr><td colspan="6" class="table-empty">No upcoming installments</td></tr><?php endif; ?>
             </tbody>
         </table>
     </div>

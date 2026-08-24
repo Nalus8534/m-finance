@@ -143,9 +143,6 @@ include 'includes/header.php';
                     </div></div>
                 </div>
             <?php endforeach; ?>
-            <?php if (!$rows): ?>
-                <tr><td colspan="8" class="table-empty"><i class="fa-regular fa-circle-check mb-2 d-block" style="font-size:1.8rem;color:var(--green);"></i>No overdue loans — portfolio is current.</td></tr>
-            <?php endif; ?>
             </tbody>
         </table>
     </div>

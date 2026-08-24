@@ -110,9 +110,8 @@ include 'includes/header.php';
                     <td class="cell-sub"><?php echo Helpers::e(ucfirst(str_replace('_', ' ', $r['payment_method']))); ?></td>
                     <td class="text-end fw-semibold text-danger"><?php echo Helpers::money($r['amount']); ?></td>
                 </tr>
-            <?php endforeach; ?>
-            <?php if (!$entries): ?><tr><td colspan="7" class="table-empty">No expense entries in this period</td></tr><?php endif; ?>
-            </tbody>
+                        <?php endforeach; ?>
+                        </tbody>
         </table>
     </div>
 </div>

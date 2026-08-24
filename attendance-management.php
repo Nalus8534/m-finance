@@ -129,7 +129,6 @@ include 'includes/header.php';
                         <td><input class="form-control form-control-sm" name="notes[<?php echo (int)$s['staff_id']; ?>]" value="<?php echo Helpers::e($a['notes'] ?? ''); ?>"></td>
                     </tr>
                 <?php endforeach; ?>
-                <?php if (!$staff): ?><tr><td colspan="5" class="table-empty">No active staff yet — <a href="staff-management.php">add staff first</a>.</td></tr><?php endif; ?>
                 </tbody>
             </table>
         </div>

@@ -142,7 +142,6 @@ include 'includes/header.php';
                     </td>
                 </tr>
             <?php endforeach; ?>
-            <?php if (!$delinquent): ?><tr><td colspan="6" class="table-empty"><i class="fa-regular fa-circle-check me-2"></i>No delinquent loans — portfolio is healthy.</td></tr><?php endif; ?>
             </tbody>
         </table>
     </div>

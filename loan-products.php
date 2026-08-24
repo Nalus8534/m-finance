@@ -171,9 +171,6 @@ include 'includes/header.php';
                     </td>
                 </tr>
             <?php endforeach; ?>
-            <?php if (!$products): ?>
-                <tr><td colspan="9" class="table-empty"><i class="fa-regular fa-folder-open mb-2 d-block" style="font-size:1.8rem;"></i>No products defined</td></tr>
-            <?php endif; ?>
             </tbody>
         </table>
     </div>

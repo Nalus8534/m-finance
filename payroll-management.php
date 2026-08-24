@@ -214,12 +214,6 @@ include 'includes/header.php';
                 </div>
                 <?php endif; ?>
             <?php endforeach; ?>
-            <?php if (!$rows): ?>
-                <tr><td colspan="9" class="table-empty">
-                    No payroll for <?php echo date('F Y', strtotime($monthStart)); ?>.
-                    <button class="btn btn-sm btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#generateModal"><i class="fa-solid fa-wand-magic-sparkles me-1"></i>Generate Now</button>
-                </td></tr>
-            <?php endif; ?>
             </tbody>
             <?php if ($rows): ?>
             <tfoot>

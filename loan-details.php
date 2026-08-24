@@ -154,7 +154,6 @@ include 'includes/header.php';
                         <td class="text-end fw-semibold"><?php echo Helpers::money($bal); ?></td>
                     </tr>
                 <?php endforeach; ?>
-                <?php if (!$schedule): ?><tr><td colspan="9" class="table-empty">No schedule generated</td></tr><?php endif; ?>
                 </tbody>
             </table>
         </div>
@@ -188,7 +187,6 @@ include 'includes/header.php';
                         <td class="text-end"><a href="print-receipt.php?id=<?php echo (int)$c['collection_id']; ?>" class="btn btn-sm btn-light border" target="_blank"><i class="fa-solid fa-receipt"></i></a></td>
                     </tr>
                 <?php endforeach; ?>
-                <?php if (!$collections): ?><tr><td colspan="9" class="table-empty">No payments recorded yet</td></tr><?php endif; ?>
                 </tbody>
             </table>
         </div>

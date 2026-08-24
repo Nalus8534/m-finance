@@ -73,9 +73,6 @@ include 'includes/header.php';
                     </td>
                 </tr>
             <?php endforeach; ?>
-            <?php if (!$collections): ?>
-                <tr><td colspan="6" class="table-empty">No receipts match "<?php echo Helpers::e($q); ?>"</td></tr>
-            <?php endif; ?>
             </tbody>
         </table>
     </div>

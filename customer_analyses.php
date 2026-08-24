@@ -80,9 +80,6 @@ include 'includes/header.php';
                     </td>
                 </tr>
             <?php endforeach; ?>
-            <?php if (!$rows): ?>
-                <tr><td colspan="7" class="table-empty"><i class="fa-regular fa-folder-open mb-2 d-block" style="font-size:1.8rem;"></i>No applications awaiting analysis</td></tr>
-            <?php endif; ?>
             </tbody>
         </table>
     </div>

@@ -111,9 +111,8 @@ include 'includes/header.php';
                         <?php if ($r['comments']): ?><div class="text-muted mt-1"><i class="fa-regular fa-comment me-1"></i><?php echo Helpers::e($r['comments']); ?></div><?php endif; ?>
                     </td>
                 </tr>
-            <?php endforeach; ?>
-            <?php if (!$myLeaves): ?><tr><td colspan="6" class="table-empty">You have not requested any leave yet</td></tr><?php endif; ?>
-            </tbody>
+                <?php endforeach; ?>
+                </tbody>
         </table>
     </div>
 </div>

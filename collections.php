@@ -154,7 +154,6 @@ include 'includes/header.php';
                             </td>
                         </tr>
                     <?php endforeach; ?>
-                    <?php if (!$recent): ?><tr><td colspan="7" class="table-empty">No collections yet</td></tr><?php endif; ?>
                     </tbody>
                 </table>
             </div>

@@ -162,9 +162,8 @@ include 'includes/header.php';
                         <?php elseif ($r['comments']): ?><small class="text-muted" title="<?php echo Helpers::e($r['comments']); ?>"><i class="fa-regular fa-comment me-1"></i><?php echo Helpers::e(mb_strimwidth($r['comments'], 0, 30, 'Ã¦')); ?></small><?php else: ?><span class="text-muted small">—</span><?php endif; ?>
                     </td>
                 </tr>
-            <?php endforeach; ?>
-            <?php if (!$requests): ?><tr><td colspan="7" class="table-empty">No leave requests found</td></tr><?php endif; ?>
-            </tbody>
+                <?php endforeach; ?>
+                </tbody>
         </table>
     </div>
 </div>
