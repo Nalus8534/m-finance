@@ -6,7 +6,7 @@
  * Idempotent: safe to run multiple times.
  */
 
-$conn = new mysqli('localhost', 'root', '', 'u839560293_involve');
+$conn = new mysqli('localhost', 'root', '', 'm_finance');
 if ($conn->connect_error) {
     fwrite(STDERR, "Connection failed: " . $conn->connect_error . PHP_EOL);
     exit(1);

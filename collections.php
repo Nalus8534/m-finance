@@ -54,8 +54,8 @@ include 'includes/header.php';
         </nav>
     </div>
     <div class="d-flex gap-2">
-        <span class="stat-card py-2 px-3" style="border-radius:1px;"><span class="stat-sub d-block">Today</span><strong class="fs-6"><?php echo Helpers::money($statToday); ?></strong></span>
-        <span class="stat-card py-2 px-3" style="border-radius:1px;"><span class="stat-sub d-block">This Month</span><strong class="fs-6"><?php echo Helpers::money($statMonth); ?></strong></span>
+        <span class="stat-card py-2 px-3" style="border-radius:1px;"><span class="stat-label d-block">Today</span><span class="stat-value" style="font-size:1.3rem;margin:2px 0 0;"><?php echo Helpers::money($statToday); ?></span></span>
+        <span class="stat-card py-2 px-3" style="border-radius:1px;"><span class="stat-label d-block">This Month</span><span class="stat-value" style="font-size:1.3rem;margin:2px 0 0;"><?php echo Helpers::money($statMonth); ?></span></span>
     </div>
 </div>
 

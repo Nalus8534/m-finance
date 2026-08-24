@@ -227,7 +227,7 @@ include 'includes/header.php';
 
 <!-- Create / Edit modal -->
 <div class="modal fade" id="customerModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <form method="post" id="customerForm">
                 <input type="hidden" name="action" id="customerAction" value="create">

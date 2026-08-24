@@ -179,7 +179,7 @@ include 'includes/header.php';
                 </tr>
 
                 <div class="modal fade" id="editModal<?php echo (int)$s['staff_id']; ?>" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+                    <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
                         <form method="post" action="staff-management.php">
                             <input type="hidden" name="mode" value="update">
                             <input type="hidden" name="staff_id" value="<?php echo (int)$s['staff_id']; ?>">
@@ -240,7 +240,7 @@ include 'includes/header.php';
 </div>
 
 <div class="modal fade" id="createModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
         <form method="post" action="staff-management.php">
             <input type="hidden" name="mode" value="create">
             <div class="modal-header"><h5 class="modal-title"><i class="fa-solid fa-id-badge me-2" style="color:var(--accent-600);"></i>Add Staff Member</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>

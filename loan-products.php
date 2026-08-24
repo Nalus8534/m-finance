@@ -181,7 +181,7 @@ include 'includes/header.php';
 
 <!-- Product modal -->
 <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
             <form method="post" id="productForm">
                 <input type="hidden" name="action" id="productAction" value="create">
